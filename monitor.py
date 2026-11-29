@@ -526,6 +526,22 @@ def tg_creds():
     return os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(), os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 
+def tg_hint_chat_ids(token, saved_chat):
+    """لو الـ Chat ID غلط: اعرض الـ IDs الحقيقية اللي كلمت البوت (الـ ID مش سر، والتوكن مش بيتطبع)."""
+    try:
+        r = requests.get(f"{tg_base()}/bot{token}/getUpdates", timeout=30)
+        ids = {}
+        for u in r.json().get("result", []):
+            m = u.get("message") or u.get("channel_post") or {}
+            c = m.get("chat") or {}
+            if "id" in c:
+                ids[c["id"]] = c.get("type", "")
+        log("الـ Chat ID المحفوظ:", saved_chat)
+        log("الـ Chat IDs اللي كلمت البوت:", ", ".join(f"{k} ({v})" for k, v in ids.items()) or "مفيش (ابعت للبوت رسالة الأول)")
+    except Exception as e:  # noqa
+        log("تعذر قراءة getUpdates:", type(e).__name__)
+
+
 def tg_send_text(text):
     token, chat = tg_creds()
     if not token or not chat:
@@ -534,6 +550,8 @@ def tg_send_text(text):
     r = requests.post(f"{tg_base()}/bot{token}/sendMessage", data={"chat_id": chat, "text": text}, timeout=30)
     if not r.ok:
         log("فشل إرسال الرسالة:", r.status_code, r.text[:200])
+        if "chat not found" in r.text:
+            tg_hint_chat_ids(token, chat)
     return r.ok
 
 
