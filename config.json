@@ -1,0 +1,22 @@
+{
+  "site_url": "https://www.example-shop.com",
+  "send_on_first_run": true,
+  "sections": [
+    {
+      "name": "جزم رجالي مقاس 42",
+      "url": "https://www.example-shop.com/men/shoes",
+      "size": "42",
+      "color": "",
+      "max_price": 1500,
+      "keywords": ["nike", "adidas"]
+    },
+    {
+      "name": "تيشرتات",
+      "url": "https://www.example-shop.com/men/t-shirts",
+      "size": "L",
+      "color": "",
+      "max_price": null,
+      "keywords": []
+    }
+  ]
+}
