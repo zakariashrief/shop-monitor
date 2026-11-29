@@ -618,15 +618,15 @@ def main():
                 log("   !!", msg)
                 # نبلّغ مرة واحدة بس لكل مشكلة عشان ما نزعجش كل 3 ساعات
                 if seen["warnings"].get(name) != msg:
-                    problems.append(f"⚠️ مشكلة في سكشن «{name}»:\n{msg}\n"
+                    problems.append((name, msg, f"⚠️ مشكلة في سكشن «{name}»:\n{msg}\n"
                                     f"الحل المقترح: جرّب رابط سكشن تاني من نفس الموقع، أو موقع بديل بيسمح بالقراءة الآلية، "
-                                    f"أو راجع الشرح في README.")
-                    seen["warnings"][name] = msg
+                                    f"أو راجع الشرح في README."))
     finally:
         fetcher.close()
 
-    for pmsg in problems:
-        tg_send_text(pmsg)
+    for pname, pmsg_key, pmsg in problems:
+        if tg_send_text(pmsg):
+            seen["warnings"][pname] = pmsg_key  # نفتكر التحذير بس لو وصل فعلاً
 
     if rows and (not first_run or cfg.get("send_on_first_run", True)):
         OUT_DIR.mkdir(exist_ok=True)
