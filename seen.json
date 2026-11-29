@@ -1,8 +1,1 @@
-{
- "sections": {},
- "warnings": {
-  "جزم رجالي مقاس 42": "خطأ: SSLError: HTTPSConnectionPool(host='www.example-shop.com', port=443): Max retries exceeded with url: /men/shoes (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)')))",
-  "تيشرتات": "خطأ: SSLError: HTTPSConnectionPool(host='www.example-shop.com', port=443): Max retries exceeded with url: /men/t-shirts (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)')))",
-  "قمصان رجالي مقاس Large (أقل من 50 درهم)": "الموقع رد بكود 403 (غالباً بيمنع القراءة الآلية)"
- }
-}
+{"sections":{},"warnings":{}}
