@@ -67,8 +67,14 @@ def fmt_price(p):
     return str(int(p)) if float(p).is_integer() else f"{p:.2f}"
 
 
+SIZE_ALIASES = {"XSMALL": "XS", "EXTRASMALL": "XS", "SMALL": "S", "MEDIUM": "M", "LARGE": "L",
+                "XLARGE": "XL", "EXTRALARGE": "XL", "XXLARGE": "XXL", "2XLARGE": "XXL", "2XL": "XXL",
+                "XXXLARGE": "XXXL", "3XLARGE": "XXXL", "3XL": "XXXL"}
+
+
 def norm_size(s):
-    return re.sub(r"\s+", "", str(s).translate(AR_DIGITS)).upper()
+    t = re.sub(r"[\s\-_]+", "", str(s).translate(AR_DIGITS)).upper()
+    return SIZE_ALIASES.get(t, t)   # Large = L
 
 
 def clean(s):
@@ -296,6 +302,17 @@ def _card_to_product(card, link):
             "sizes": sorted(set(sizes), key=norm_size), "color": color}
 
 
+TRACKING = re.compile(r"^(utm_.*|origin|queryid|query_id|gclid|fbclid|ref|referrer|source|sid|position|pos|"
+                      r"cm_.*|_ga|mc_.*|trk.*|tracking.*)$", re.I)
+
+
+def canon_url(u):
+    """شيل بارامترات التتبع (زي queryId اللي بتتغير كل مرة) عشان نفس المنتج يفضل بنفس الرابط."""
+    p = urlparse(u)
+    q = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True) if not TRACKING.match(k)]
+    return urlunparse(p._replace(query=urlencode(q), fragment=""))
+
+
 def parse_products(html, base_url):
     soup = BeautifulSoup(html, "html.parser")
     prods = products_from_jsonld(soup, base_url)
@@ -315,6 +332,7 @@ def parse_products(html, base_url):
     # شيل المكرر
     uniq, seen = [], set()
     for p in prods:
+        p["url"] = canon_url(p["url"])
         if p["url"] not in seen:
             seen.add(p["url"])
             uniq.append(p)
@@ -336,6 +354,12 @@ def find_next_url(soup, base_url, current_url, page_no):
         m = re.search(r"[?&](page|p|pg)=(\d+)", a["href"])
         if m and int(m.group(2)) == page_no + 1:
             return urljoin(base_url, a["href"])
+    # صفحات الترقيم بأزرار من غير لينكات (React): نجرب نزوّد ?page=N في الرابط
+    if soup.select_one("[class*=pagination], nav[aria-label*=agination], [aria-label*=Next]"):
+        parts = urlparse(current_url)
+        q = [(k, v) for k, v in parse_qsl(parts.query) if k != "page"]
+        q.append(("page", str(page_no + 1)))
+        return urlunparse(parts._replace(query=urlencode(q)))
     return None
 
 
@@ -347,7 +371,11 @@ def scrape_section(fetcher, url):
         if use_browser:
             html = fetcher.get_rendered(cur)
         else:
-            html = fetcher.get_static(cur)
+            try:
+                html = fetcher.get_static(cur)
+            except Blocked:
+                use_browser = True       # ممكن المتصفح الحقيقي يعدّي
+                html = fetcher.get_rendered(cur)
         prods, soup = parse_products(html, cur)
         if not prods and not use_browser:
             if looks_blocked(html):
