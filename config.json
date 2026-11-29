@@ -1,21 +1,13 @@
 {
-  "site_url": "https://www.example-shop.com",
+  "site_url": "https://www.brandsforless.com",
   "send_on_first_run": true,
   "sections": [
     {
-      "name": "جزم رجالي مقاس 42",
-      "url": "https://www.example-shop.com/men/shoes",
-      "size": "42",
-      "color": "",
-      "max_price": 1500,
-      "keywords": ["nike", "adidas"]
-    },
-    {
-      "name": "تيشرتات",
-      "url": "https://www.example-shop.com/men/t-shirts",
+      "name": "قمصان رجالي مقاس Large (أقل من 50 درهم)",
+      "url": "https://www.brandsforless.com/en-ae/shirts/?p_cat=men",
       "size": "L",
       "color": "",
-      "max_price": null,
+      "max_price": 50,
       "keywords": []
     }
   ]
